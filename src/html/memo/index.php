@@ -40,7 +40,7 @@ function memo_asset($name) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f2f4f6">
+<meta name="theme-color" content="#e9ecef">
 <title>메모</title>
 <link rel="stylesheet" href="<?php echo memo_asset('style.css'); ?>">
 </head>
@@ -95,7 +95,7 @@ function memo_asset($name) {
     <form class="composer" novalidate>
         <input type="text" class="title" autocomplete="off" placeholder="제목" aria-label="제목">
         <div class="row between">
-            <label class="switch"><input type="checkbox" class="modeToggle"> 에디터 모드 (붙여넣은 서식 유지)</label>
+            <label class="switch"><input type="checkbox" class="modeToggle" autocomplete="off"> 에디터 모드 (붙여넣은 서식 유지)</label>
             <span class="counter"></span>
         </div>
         <div class="toolbar" hidden></div>

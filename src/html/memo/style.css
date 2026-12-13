@@ -1,6 +1,6 @@
 /* 카드형: 옅은 회색 바탕 위 둥근 흰 카드. 색은 아래 토큰에서만 바꾼다. */
 :root {
-  --bg: #f2f4f6; --card: #fff; --fill: #f2f4f6; --fill-hover: #e5e8eb;
+  --bg: #e9ecef; --card: #fff; --fill: #f2f4f6; --fill-hover: #e5e8eb;
   --text: #191f28; --muted: #6b7684; --line: #e5e8eb;
   --accent: #2b74e8; --accent-hover: #1b64d8; --danger: #c4202f; --danger-bg: #ffeeee;
   --radius: 20px; --radius-s: 12px;
@@ -69,7 +69,7 @@ button.small { padding: 4px 10px; font-size: 13px; border-radius: 8px; color: #4
 
 /* 목록: 메모 하나가 카드 하나 */
 .box.list { background: none; padding: 0; }
-.item { background: var(--card); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 12px; }
+.item { background: var(--card); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 22px; }
 .head { display: flex; gap: 10px; align-items: center; }
 .date { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .subject { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; min-width: 0; }

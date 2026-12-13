@@ -508,7 +508,10 @@
       let draft = null;
       try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch (e) { /* 손상된 임시 보관은 무시 */ }
       if (draft && typeof draft.body === 'string') {
-        fill(draft);
+        // 에디터 모드는 기억하지 않는다. 에디터에서 쓰던 임시 보관은 글자만 일반 텍스트로 되살린다.
+        fill(draft.format === 'html'
+          ? { title: draft.title, format: 'text', body: Rich.toText(Rich.sanitize(draft.body).fragment) }
+          : draft);
         toast('저장하지 않은 내용을 불러왔습니다.');
       } else {
         measure();
