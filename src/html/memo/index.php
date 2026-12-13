@@ -49,7 +49,9 @@ function memo_asset($name) {
     <header class="top">
         <h1>메모</h1>
         <div id="usage" class="usage"></div>
-        <button type="button" id="account" hidden>계정</button>
+        <button type="button" id="account" class="iconButton" aria-label="내 정보" aria-haspopup="dialog" hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>
+        </button>
     </header>
 
     <div id="banner" class="banner" role="alert" hidden></div>
@@ -57,7 +59,7 @@ function memo_asset($name) {
     <section id="auth" class="auth" hidden>
         <div class="row between">
             <p id="authMessage"></p>
-            <button type="button" id="authBack" hidden>← 메모로 돌아가기</button>
+            <button type="button" id="authBack" class="closeButton" aria-label="닫기" hidden>×</button>
         </div>
         <div id="authMount"></div>
     </section>
@@ -69,6 +71,14 @@ function memo_asset($name) {
         <button type="button" id="more" hidden>더 보기</button>
     </div>
 </main>
+
+<dialog id="accountDialog" class="accountDialog" aria-labelledby="accountTitle">
+    <div class="row between">
+        <h2 id="accountTitle">내 정보</h2>
+        <button type="button" id="accountClose" class="closeButton" aria-label="닫기">×</button>
+    </div>
+    <div id="accountMount"></div>
+</dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
 

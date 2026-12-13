@@ -63,15 +63,18 @@
     }
     return authLoading;
   }
-  /** 로그인·계정 화면을 팝업이 아니라 본문 자리에 그린다. 메모 화면은 숨길 뿐이라 작성 중인 내용이 남는다. */
+  /** 로그인 화면은 팝업이 아니라 본문 자리에 그린다. 메모 화면은 숨길 뿐이라 작성 중인 내용이 남는다. */
+  function mountAuth(mount, onChange) {
+    return loadAuthUI()
+      .then((ui) => ui.mountInline(mount, { onAuthChange: onChange }))
+      .catch(() => warn(['로그인 화면을 불러오지 못했습니다. 네트워크를 확인하고 새로고침해 주세요.']));
+  }
   function showAuth(message, onChange, canGoBack) {
     $('#app').hidden = true;
     $('#auth').hidden = false;
     $('#authMessage').textContent = message;
     $('#authBack').hidden = !canGoBack;
-    loadAuthUI()
-      .then((ui) => ui.mountInline($('#authMount'), { onAuthChange: onChange }))
-      .catch(() => warn(['로그인 화면을 불러오지 못했습니다. 네트워크를 확인하고 새로고침해 주세요.']));
+    mountAuth($('#authMount'), onChange);
   }
   function hideAuth() {
     $('#auth').hidden = true;
@@ -96,9 +99,18 @@
 
   $('#app').hidden = false;
   $('#account').hidden = false;
-  $('#account').addEventListener('click', () => showAuth('계정 관리', (data) => {
-    if (data && data.authenticated === false) location.reload();
-  }, true));
+  // 내 정보는 레이어 팝업으로 띄우고 × (또는 Esc)로 닫는다.
+  const accountDialog = $('#accountDialog');
+  $('#account').title = '내 정보 (' + boot.user.email + ')';
+  $('#account').addEventListener('click', () => {
+    accountDialog.showModal();
+    mountAuth($('#accountMount'), (data) => {
+      if (data && data.authenticated === false) location.reload();
+    });
+  });
+  $('#accountClose').addEventListener('click', () => accountDialog.close());
+  // 닫을 때 비워 입력하던 비밀번호가 남지 않게 한다.
+  accountDialog.addEventListener('close', () => { $('#accountMount').textContent = ''; });
 
   /* ---------- 서버 요청 ---------- */
   class ApiError extends Error {
