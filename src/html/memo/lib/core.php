@@ -75,7 +75,7 @@ function memo_usage($userId, $isAdmin) {
     return $usage;
 }
 
-function memo_present($rows) {
+function memo_present($rows, $withFiles) {
     if (!$rows) {
         return [];
     }
@@ -84,9 +84,10 @@ function memo_present($rows) {
         $ids[] = (int) $row['id'];
     }
     $files = [];
-    $query = memo_query('SELECT id, memo_id, orig_name, size, download_count FROM attachments WHERE complete = 1 AND memo_id IN ('
-        . implode(',', $ids) . ') ORDER BY id');
-    foreach ($query->fetchAll() as $file) {
+    // 첨부할 수 없는 계정에는 첨부 정보를 아예 보내지 않는다.
+    $found = $withFiles ? memo_query('SELECT id, memo_id, orig_name, size, download_count FROM attachments WHERE complete = 1 AND memo_id IN ('
+        . implode(',', $ids) . ') ORDER BY id')->fetchAll() : [];
+    foreach ($found as $file) {
         $files[(int) $file['memo_id']][] = [
             'id' => (int) $file['id'],
             'name' => $file['orig_name'],
@@ -110,7 +111,7 @@ function memo_present($rows) {
     return $memos;
 }
 
-function memo_list($userId, $search, $beforeTime, $beforeId) {
+function memo_list($userId, $limits, $search, $beforeTime, $beforeId) {
     $pageSize = 20;
     $sql = 'SELECT * FROM memos WHERE user_id = :uid';
     $params = [':uid' => $userId];
@@ -129,7 +130,7 @@ function memo_list($userId, $search, $beforeTime, $beforeId) {
     $sql .= ' ORDER BY created_at DESC, id DESC LIMIT ' . ($pageSize + 1);
     $rows = memo_query($sql, $params)->fetchAll();
     $hasMore = count($rows) > $pageSize;
-    return ['memos' => memo_present(array_slice($rows, 0, $pageSize)), 'hasMore' => $hasMore];
+    return ['memos' => memo_present(array_slice($rows, 0, $pageSize), $limits['canAttach']), 'hasMore' => $hasMore];
 }
 
 function memo_find($userId, $memoId) {
@@ -173,9 +174,7 @@ function memo_save($userId, $limits, $input) {
         $isEmpty = trim($body) === '';
     }
 
-    // 첨부할 수 없는 계정은 이미 첨부가 있는 메모를 고칠 때만 "파일 있음"으로 본다.
-    $hasFiles = !empty($input['hasFiles']) && ($limits['canAttach']
-        || ($id > 0 && memo_query('SELECT COUNT(*) FROM attachments WHERE memo_id = ? AND user_id = ?', [$id, $userId])->fetchColumn() > 0));
+    $hasFiles = $limits['canAttach'] && !empty($input['hasFiles']);
     if ($title === '' && $isEmpty && !$hasFiles) {
         throw new MemoError(400, 'empty_memo', '제목이나 내용을 입력해 주세요.');
     }
@@ -194,7 +193,7 @@ function memo_save($userId, $limits, $input) {
         );
         $id = (int) memo_db()->lastInsertId();
     }
-    $memos = memo_present([memo_find($userId, $id)]);
+    $memos = memo_present([memo_find($userId, $id)], $limits['canAttach']);
     return $memos[0];
 }
 
@@ -250,7 +249,7 @@ function memo_sweep() {
 
 function memo_require_attach($limits) {
     if (!$limits['canAttach']) {
-        throw new MemoError(403, 'attach_not_allowed', '일반 회원은 파일을 첨부할 수 없습니다.');
+        throw new MemoError(403, 'attach_not_allowed', '파일은 첨부할 수 없습니다.');
     }
 }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, TEST_ADMIN, startServer } from './dev-server.mjs';
+import { ROOT, TEST_ADMIN, TEST_ADMIN2, startServer } from './dev-server.mjs';
 
 const MB = 1024 * 1024;
 const PORT = 8798;
@@ -85,6 +85,7 @@ const storedFiles = () => {
 const tests = [];
 const test = (name, run) => tests.push({ name, run });
 const admin = client();
+const admin2 = client();
 const alice = client();
 const bob = client();
 const guest = client();
@@ -153,8 +154,9 @@ test('다른 회원은 보거나 고치거나 지우거나 첨부할 수 없다'
   assert.equal((await bob.get('action=list')).data.memos.length, 0);
   assert.equal((await save(bob, { id: aliceMemo.id, title: 'x' })).status, 404);
   assert.equal((await bob.post('delete', { id: aliceMemo.id })).status, 404);
-  assert.equal((await bob.get(`action=download&id=${file.id}`)).status, 404);
-  assert.equal((await bob.post('delete_attachment', { id: file.id })).status, 404);
+  assert.equal((await admin2.get(`action=download&id=${file.id}`)).status, 404);
+  assert.equal((await admin2.post('delete_attachment', { id: file.id })).status, 404);
+  assert.equal((await init(admin2, adminMemo.id, 10)).status, 404);
   await admin.post('delete', { id: adminMemo.id });
 });
 
@@ -195,6 +197,13 @@ test('일반 회원은 첨부할 수 없다', async () => {
   assert.equal(started.data.code, 'attach_not_allowed');
   assert.equal((await bob.post('upload_chunk', Buffer.alloc(4), '&uploadId=1&offset=0')).data.code, 'attach_not_allowed');
   assert.equal((await save(bob, { hasFiles: true })).data.code, 'empty_memo');
+  assert.equal((await bob.get('action=download&id=1')).data.code, 'attach_not_allowed');
+  assert.equal((await bob.post('delete_attachment', { id: 1 })).data.code, 'attach_not_allowed');
+  const page = async (who) => (await who.request('/memo/index.php')).text();
+  for (const marker of ['fileInput', '파일 첨부', '트래픽 제한']) {
+    assert.ok(!(await page(bob)).includes(marker), `일반 회원 화면에 없어야 함: ${marker}`);
+    assert.ok((await page(admin)).includes(marker), `관리자 화면에 있어야 함: ${marker}`);
+  }
 });
 
 test('관리자: 파일 20MB, 메모당 5개, 전체 200MB', async () => {
@@ -255,6 +264,7 @@ async function main() {
       }
     }
     await admin.register(TEST_ADMIN);
+    await admin2.register(TEST_ADMIN2);
     await alice.register('alice@example.com');
     await bob.register('bob@example.com');
     for (const { name, run } of tests) {

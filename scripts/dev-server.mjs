@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AUTH_SRC = path.resolve(ROOT, '..', 'dothome-auth', 'src');
 export const TEST_ADMIN = 'admin@example.com';
+export const TEST_ADMIN2 = 'admin2@example.com'; // 관리자끼리도 서로의 첨부를 볼 수 없는지 검사용
 
 export function findPhp() {
   const shared = path.resolve(ROOT, '..', '_tools', 'php');
@@ -32,7 +33,7 @@ return [
     'pepper' => '${randomBytes(32).toString('hex')}',
     'db' => ['sqlite_path' => __DIR__ . '/data/auth.sqlite'],
     'mail' => ['driver' => 'log', 'log_path' => __DIR__ . '/data/mail_debug.log'],
-    'admin' => ['admin_emails' => ['${TEST_ADMIN}']],
+    'admin' => ['admin_emails' => ['${TEST_ADMIN}', '${TEST_ADMIN2}']],
 ];
 `);
   }

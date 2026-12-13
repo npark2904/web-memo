@@ -15,11 +15,12 @@ try {
     $user = dothome_auth_sdk_current_user();
     if ($user !== null) {
         $isAdmin = memo_is_admin($user);
-        $boot = memo_list((int) $user['id'], '', '', 0);
+        $limits = memo_limits($isAdmin);
+        $boot = memo_list((int) $user['id'], $limits, '', '', 0);
         $boot['user'] = ['id' => (int) $user['id'], 'email' => $user['email']];
         $boot['isAdmin'] = $isAdmin;
         $boot['csrf'] = dothome_auth_sdk_csrf_token();
-        $boot['limits'] = memo_limits($isAdmin);
+        $boot['limits'] = $limits;
         $boot['usage'] = memo_usage((int) $user['id'], $isAdmin);
     }
 } catch (Exception $e) {
@@ -36,6 +37,7 @@ function memo_asset($name) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f2f4f6">
 <title>메모</title>
 <link rel="stylesheet" href="<?php echo memo_asset('style.css'); ?>">
 </head>
@@ -86,12 +88,14 @@ function memo_asset($name) {
         <div class="toolbar" hidden></div>
         <textarea class="plain" rows="6" placeholder="내용" aria-label="내용"></textarea>
         <div class="editor rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" hidden></div>
+<?php if (!empty($boot['limits']['canAttach'])): ?>
         <div class="attach">
             <label class="fileButton">📎 파일 첨부<input type="file" class="fileInput" multiple></label>
             <span class="fileRule"></span>
         </div>
         <p class="traffic">⚠ 트래픽 제한이 낮습니다! 첨부파일은 <strong>꼭 필요할 때만</strong> 내려받아 주세요.</p>
         <ul class="pending"></ul>
+<?php endif; ?>
         <progress class="progress" max="100" value="0" hidden></progress>
         <div class="row">
             <button type="submit" class="primary save">저장</button>

@@ -72,6 +72,7 @@ try {
         if ($action === 'list') {
             $result = memo_list(
                 $userId,
+                $limits,
                 isset($_GET['q']) ? trim((string) $_GET['q']) : '',
                 isset($_GET['beforeTime']) ? (string) $_GET['beforeTime'] : '',
                 isset($_GET['beforeId']) ? (int) $_GET['beforeId'] : 0
@@ -84,6 +85,7 @@ try {
             if (isset($_SERVER['HTTP_SEC_FETCH_SITE']) && $_SERVER['HTTP_SEC_FETCH_SITE'] === 'cross-site') {
                 memo_json(403, ['error' => '메모 화면에서 내려받아 주세요.', 'code' => 'cross_site']);
             }
+            memo_require_attach($limits);
             memo_download($userId, isset($_GET['id']) ? (int) $_GET['id'] : 0);
         }
     } elseif ($method === 'POST') {
@@ -111,6 +113,7 @@ try {
             memo_json(200, memo_upload_init($userId, $limits, $input));
         }
         if ($action === 'delete_attachment') {
+            memo_require_attach($limits);
             memo_delete_attachment($userId, $id);
             memo_json(200, ['ok' => true, 'usage' => memo_usage($userId, $isAdmin)]);
         }

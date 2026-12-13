@@ -197,10 +197,10 @@
     let pending = [];
     const removed = new Set();
 
-    // 첨부할 수 없는 계정에는 첨부 단추와 트래픽 안내를 보이지 않는다.
-    $('.attach', form).hidden = !limits.canAttach;
-    $('.traffic', form).hidden = !limits.canAttach;
-    $('.fileRule', form).textContent = '파일당 ' + sizeLabel(limits.fileMax) + ' · 메모당 ' + limits.filesPerMemo + '개 · 전체 ' + sizeLabel(limits.totalMax);
+    // 첨부할 수 없는 계정에는 첨부 영역 자체가 페이지에 없다.
+    if (limits.canAttach) {
+      $('.fileRule', form).textContent = '파일당 ' + sizeLabel(limits.fileMax) + ' · 메모당 ' + limits.filesPerMemo + '개 · 전체 ' + sizeLabel(limits.totalMax);
+    }
     Rich.createToolbar(toolbar, editor, warn);
 
     const isHtml = () => toggle.checked;
@@ -278,7 +278,7 @@
 
     function addFiles(files) {
       if (!limits.canAttach) {
-        warn(['일반 회원은 파일을 첨부할 수 없습니다.']);
+        warn(['파일은 첨부할 수 없습니다.']);
         return;
       }
       const problems = [];
@@ -314,6 +314,7 @@
     }
 
     function renderPending() {
+      if (!pendingList) return;
       pendingList.textContent = '';
       for (const file of memo ? memo.files : []) {
         const gone = removed.has(file.id);
@@ -340,10 +341,12 @@
       });
     }
 
-    fileInput.addEventListener('change', () => {
-      addFiles(Array.from(fileInput.files));
-      fileInput.value = '';
-    });
+    if (fileInput) {
+      fileInput.addEventListener('change', () => {
+        addFiles(Array.from(fileInput.files));
+        fileInput.value = '';
+      });
+    }
     form.addEventListener('dragover', (event) => {
       if (event.dataTransfer.types.includes('Files')) event.preventDefault();
     });
