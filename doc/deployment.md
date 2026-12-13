@@ -20,6 +20,12 @@ npm.cmd run deploy:ftp
 서버에 옛 `data.txt`, `save.php`, `delete.php`가 남아 있어도 새 `.htaccess`가 접근을 막는다.
 배포 직후 `/memo/data.txt`를 열어 **거부되는지 확인한다.** 열리면 서버에서 바로 파일을 옮기거나 지운다(먼저 내려받아 보관).
 
+## 옛 메모 가져오기
+```powershell
+node scripts/convert-old-memo.mjs <옛 data.txt 경로> .tmp/memo_import.json
+```
+만든 `memo_import.json`을 서버의 `_app_private/data/`에 올리면, 관리자 계정으로 `/memo/`에 처음 접속할 때 그 계정으로 들어가고 파일은 지워진다. 두 번 올리면 두 번 들어간다. 개인 메모이므로 저장소에 넣지 않고, 올린 뒤 PC의 사본(`.tmp/`)도 지운다.
+
 ## 서버 설정 (직접 편집, 최초 1회)
 `_app_private/config.php`의 `registered_apps`에 아래를 더한다. 회원 탈퇴 때 메모가 함께 지워진다.
 

@@ -7,6 +7,7 @@ if (!defined('MEMO_APP')) {
 require_once __DIR__ . '/../../auth/sdk.php';
 require_once __DIR__ . '/limits.php';
 require_once __DIR__ . '/sanitize.php';
+require_once __DIR__ . '/import.php';
 
 class MemoError extends Exception {
     public $status;

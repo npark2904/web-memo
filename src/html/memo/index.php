@@ -16,6 +16,9 @@ try {
     if ($user !== null) {
         $isAdmin = memo_is_admin($user);
         $limits = memo_limits($isAdmin);
+        if ($isAdmin) {
+            memo_import_pending((int) $user['id']);
+        }
         $boot = memo_list((int) $user['id'], $limits, '', '', 0);
         $boot['user'] = ['id' => (int) $user['id'], 'email' => $user['email']];
         $boot['isAdmin'] = $isAdmin;

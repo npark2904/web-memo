@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { convert } from './convert-old-memo.mjs';
 import { ROOT, TEST_ADMIN, TEST_ADMIN2, startServer } from './dev-server.mjs';
 
 const MB = 1024 * 1024;
@@ -245,6 +246,26 @@ test('20개씩 빠짐없이 이어서 불러온다', async () => {
     seen.push(...page.memos);
   }
   assert.deepEqual(seen.map((m) => m.title), Array.from({ length: 45 }, (_, i) => `n${44 - i}`));
+});
+
+test('옛 메모 변환과 가져오기: 관리자에게 한 번만', async () => {
+  const old = '{"id":"1", "title":"따옴표 "제목"", "data":"a &amp;lt; &quot;b&quot;\\n둘째 줄", "date":"2020/01/02 03:04:05"},\n'
+    + '{"id":"2", "title":"[html]서식", "data":"&lt;b&gt;굵게&lt;/b&gt;", "date":"2021/01/02 12:00:00"}';
+  const { items, unparsed } = convert(old);
+  assert.equal(unparsed, 0);
+  assert.deepEqual(items.map((i) => [i.title, i.format, i.body, i.createdAt]), [
+    ['따옴표 "제목"', 'text', 'a &lt; "b"\n둘째 줄', '2020-01-01T18:04:05Z'],
+    ['서식', 'html', '<b>굵게</b>', '2021-01-02T03:00:00Z'],
+  ]);
+  const file = path.join(siteDir, '_app_private', 'data', 'memo_import.json');
+  fs.writeFileSync(file, JSON.stringify(items));
+  await bob.request('/memo/index.php');
+  assert.ok(fs.existsSync(file), '일반 회원 접속으로는 가져오지 않는다');
+  const count = async () => (await admin2.get('action=list&q=' + encodeURIComponent('둘째 줄'))).data.memos.length;
+  await admin2.request('/memo/index.php');
+  assert.ok(!fs.existsSync(file), '가져온 파일은 지운다');
+  await admin2.request('/memo/index.php');
+  assert.equal(await count(), 1);
 });
 
 async function main() {
