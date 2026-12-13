@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메모장 스타일 시안</title>
+<meta name="claude:search" content="웹 메모장의 화면 스타일 시안 다섯 가지를 넘겨 보며 고르는 페이지. 배치는 같고 색, 글자, 모서리, 여백만 다르다. 휴대폰 폭과 경고창 모습도 볼 수 있다.">
+<style>
+/* 배치: 위에 시안 선택, 아래에 같은 구조의 메모 화면. 시안마다 토큰만 바꾼다. */
+:root { --page: #e9ebee; --ink: #1c1e21; --soft: #5b6068; --line: #c9ced6; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 var(--font); }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.chooser { max-width: 900px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.chooser h1 { margin: 0; font-size: 18px; }
+.tabs, .tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button, .tools button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+.tabs button[aria-pressed="true"], .tools button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.note { margin: 0; color: var(--soft); min-height: 3em; }
+.stage { max-width: 900px; margin: 0 auto 32px; padding: 0 16px; }
+.stage.narrow { max-width: 412px; }
+
+/* 공통 뼈대: 모든 시안이 같다 */
+.app { container-type: inline-size; position: relative; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.inner { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.app header { display: flex; align-items: center; gap: 10px; }
+.app h2 { margin: 0; font-size: var(--title, 20px); }
+.usage { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+.panel { background: var(--panel); border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--pad, 16px); }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.field { width: 100%; background: var(--input); color: var(--text); border: var(--input-border); border-radius: var(--r2); padding: 9px 11px; font: inherit; }
+.field::placeholder { color: var(--muted); }
+textarea.field, .editor { min-height: 88px; }
+.editor { line-height: 1.6; }
+.line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.line .end { margin-left: auto; color: var(--muted); font-size: 12px; }
+.switch { width: 34px; height: 20px; border-radius: var(--pill, 20px); background: var(--accent); position: relative; border: var(--switch-border, 0); }
+.switch::after { content: ""; position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: 14px; height: 14px; border-radius: var(--pill, 20px); background: var(--on-accent); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 4px; }
+.btn { background: var(--btn); color: var(--text); border: var(--btn-border); border-radius: var(--r2); padding: 5px 11px; box-shadow: var(--btn-shadow, none); }
+.tool { font-size: 12px; padding: 3px 9px; }
+.primary { width: 100%; background: var(--accent); color: var(--on-accent); border: var(--primary-border, 0); border-radius: var(--r2); padding: var(--primary-pad, 11px); font-weight: 700; box-shadow: var(--btn-shadow, none); }
+.warn { background: var(--warn-bg); color: var(--warn-text); border: var(--warn-border); border-radius: var(--r2); padding: 9px 12px; font-weight: 700; }
+.file { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.file span:nth-child(2) { color: var(--muted); font-size: 12px; }
+.items { display: flex; flex-direction: column; gap: var(--item-gap, 0); }
+.item { padding: 14px 0; border-bottom: var(--divider); }
+.item:last-child { border-bottom: 0; }
+.head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.date { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.subject { font-weight: 700; }
+.acts { margin-left: auto; display: flex; gap: 4px; }
+.item p { margin: 8px 0 0; }
+.item ul { margin: 6px 0 0; padding-left: 20px; }
+mark { background: var(--mark); color: inherit; }
+.files { margin-top: 10px; }
+.shade { position: absolute; inset: 0; background: rgb(0 0 0 / .45); display: flex; align-items: flex-start; justify-content: center; padding: 90px 16px; }
+.dialog { width: min(420px, 100%); background: var(--dialog); color: var(--text); border: var(--dialog-border); border-radius: var(--radius); box-shadow: 0 18px 48px rgb(0 0 0 / .3); padding: 18px; }
+.dialog h3 { margin: 0 0 8px; font-size: 16px; color: var(--danger); }
+.dialog p { margin: 0 0 12px; }
+.dialog .btn { float: right; }
+.auth { width: min(400px, 100%); margin: 8px auto 40px; }
+.tabbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.tabbar .btn[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+@container (max-width: 520px) { .inner { padding: 12px; } .subject { order: 3; width: 100%; } }
+
+/* A. 문서형 */
+.a { --bg:#fff; --panel:#fff; --text:#37352f; --muted:#8a877f; --accent:#2f6fd0; --on-accent:#fff; --border:1px solid #e9e7e2; --radius:8px; --r2:6px; --shadow:none; --input:transparent; --input-border:1px solid transparent; --btn:transparent; --btn-border:1px solid #e9e7e2; --warn-bg:#fdecea; --warn-text:#8a2b1d; --warn-border:0; --divider:1px solid #edebe6; --mark:#fdecc8; --dialog:#fff; --dialog-border:1px solid #e9e7e2; --danger:#b3362a; --title:26px; }
+.a .field.title { font-size: 20px; font-weight: 700; padding-left: 0; border-bottom-color: #e9e7e2; border-radius: 0; }
+.a .field.body, .a .editor { padding-left: 0; }
+.a .primary { width: auto; align-self: flex-end; padding: 8px 22px; }
+.a .list { border: 0; padding: 0; }
+
+/* B. 카드형 */
+.b { --bg:#f2f4f6; --panel:#fff; --text:#191f28; --muted:#6b7684; --accent:#2b74e8; --on-accent:#fff; --border:0; --radius:20px; --r2:12px; --shadow:none; --pad:22px; --input:#f2f4f6; --input-border:1px solid transparent; --btn:#f2f4f6; --btn-border:0; --warn-bg:#ffeeee; --warn-text:#c4202f; --warn-border:0; --divider:0; --mark:#dbe9ff; --dialog:#fff; --dialog-border:0; --danger:#c4202f; --title:24px; --primary-pad:15px; font-size:15px; }
+.b .list { background: transparent; padding: 0; --item-gap: 12px; }
+.b .item { background: #fff; border-radius: 20px; padding: 20px; }
+
+/* C. 애플 메모형 */
+.c { --bg:#f2f2f7; --panel:#fff; --text:#1c1c1e; --muted:#6c6c70; --accent:#ffcc00; --on-accent:#1c1c1e; --border:0; --radius:14px; --r2:9px; --shadow:0 1px 2px rgb(0 0 0 / .06); --input:#fff; --input-border:0; --btn:#efeff4; --btn-border:0; --warn-bg:#fff0ef; --warn-text:#b3231b; --warn-border:1px solid #ffb4ae; --divider:1px solid #dcdce0; --mark:#ffec99; --dialog:#fff; --dialog-border:0; --danger:#b3231b; --title:28px; }
+.c .field.title, .c .field.body, .c .editor { padding: 8px 2px; border-bottom: 1px solid #dcdce0; border-radius: 0; }
+.c .field.title { font-weight: 700; font-size: 17px; }
+.c .list { padding: 2px 16px; }
+
+/* D. 다크 조밀형 */
+.d { --bg:#0f1012; --panel:#17181b; --text:#e6e7ea; --muted:#8d919b; --accent:#6671dd; --on-accent:#fff; --border:1px solid #27292e; --radius:8px; --r2:6px; --shadow:none; --pad:12px; --input:#101114; --input-border:1px solid #2b2e34; --btn:#1f2125; --btn-border:1px solid #2f3238; --warn-bg:#2a1719; --warn-text:#ff9d96; --warn-border:1px solid #6e2c30; --divider:1px solid #25272c; --mark:#4a421c; --dialog:#1b1d21; --dialog-border:1px solid #6e2c30; --danger:#ff9d96; --title:16px; --primary-pad:8px; font-size:13px; }
+.d .date { font-family: Consolas, "SF Mono", monospace; }
+.d .item { padding: 10px 0; }
+.d .list { padding: 2px 12px; }
+
+/* E. 네오브루탈형 */
+.e { --bg:#e7efff; --panel:#fff; --text:#111; --muted:#4a4a4a; --accent:#ffd60a; --on-accent:#111; --border:2.5px solid #111; --radius:4px; --r2:3px; --pill:3px; --shadow:5px 5px 0 #111; --input:#fff; --input-border:2px solid #111; --btn:#fff; --btn-border:2px solid #111; --btn-shadow:2px 2px 0 #111; --primary-border:2.5px solid #111; --switch-border:2px solid #111; --warn-bg:#d7261e; --warn-text:#fff; --warn-border:2.5px solid #111; --divider:2px solid #111; --mark:#ffd60a; --dialog:#fff; --dialog-border:3px solid #111; --danger:#b9150e; --title:30px; }
+.e h2 { font-weight: 900; }
+.e .list { padding: 2px 16px; }
+</style>
+</head>
+<body>
+<div class="chooser">
+  <h1>메모장 스타일 시안</h1>
+  <div class="tabs" role="group" aria-label="시안 선택">
+    <button type="button" id="tab-a" data-style="a" aria-pressed="true">A 문서형</button>
+    <button type="button" id="tab-b" data-style="b" aria-pressed="false">B 카드형</button>
+    <button type="button" id="tab-c" data-style="c" aria-pressed="false">C 애플 메모형</button>
+    <button type="button" id="tab-d" data-style="d" aria-pressed="false">D 다크 조밀형</button>
+    <button type="button" id="tab-e" data-style="e" aria-pressed="false">E 네오브루탈형</button>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="tools">
+    <button type="button" id="narrow" aria-pressed="false">휴대폰 폭으로 보기</button>
+    <button type="button" id="alert" aria-pressed="false">제한 초과 경고창 보기</button>
+    <button type="button" id="login" aria-pressed="false">로그인 화면 보기</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="app a" id="app">
+    <div class="inner" id="authView" hidden>
+      <header><h2>메모</h2></header>
+      <section class="panel form auth">
+        <div>로그인하면 메모를 쓸 수 있습니다.</div>
+        <div class="tabbar"><button type="button" class="btn" aria-current="true">로그인</button><button type="button" class="btn">회원가입</button><button type="button" class="btn">비밀번호 찾기</button></div>
+        <input class="field" id="email" placeholder="이메일" aria-label="이메일">
+        <input class="field" id="password" type="password" placeholder="비밀번호" aria-label="비밀번호">
+        <label class="line"><input type="checkbox" id="remember" checked> 자동 로그인</label>
+        <button type="button" class="primary">로그인</button>
+      </section>
+    </div>
+    <div class="inner" id="memoView">
+      <header><h2>메모</h2><div class="usage">첨부 12.4MB / 100MB</div><button type="button" class="btn">계정</button></header>
+      <section class="panel form">
+        <input class="field title" id="title" value="주말 장보기" aria-label="제목">
+        <div class="line"><span class="switch" aria-hidden="true"></span>에디터 모드<span class="end">38 / 500KB</span></div>
+        <div class="toolbar"><button type="button" class="btn tool">↶</button><button type="button" class="btn tool"><b>B</b></button><button type="button" class="btn tool"><i>I</i></button><button type="button" class="btn tool"><u>U</u></button><button type="button" class="btn tool">• 목록</button><button type="button" class="btn tool">글자색</button><button type="button" class="btn tool">형광펜</button><button type="button" class="btn tool">링크</button></div>
+        <div class="field body editor">우유, 달걀, <mark>커피 원두</mark><br>토요일 오전에 들르기</div>
+        <div class="line"><button type="button" class="btn">파일 첨부</button><span class="end">파일당 5MB · 메모당 5개 · 전체 100MB</span></div>
+        <div class="warn">⚠ 트래픽 제한이 낮습니다! 첨부파일은 꼭 필요할 때만 내려받아 주세요.</div>
+        <div class="file"><span>영수증.jpg</span><span>820KB</span><button type="button" class="btn tool">빼기</button></div>
+        <button type="button" class="primary">저장</button>
+      </section>
+      <input class="field" id="search" placeholder="제목·내용 검색" aria-label="검색">
+      <section class="panel list items">
+        <article class="item">
+          <div class="head"><span class="date">2026/12/13 21:40</span><span class="subject">회의 준비 자료</span><span class="acts"><button type="button" class="btn tool">복사</button><button type="button" class="btn tool">수정</button><button type="button" class="btn tool" aria-label="삭제">✕</button></span></div>
+          <p>월요일 회의에서 볼 안건과 일정표를 첨부해 둠.</p>
+          <div class="file files"><span>📎 일정표.xlsx</span><span>1.2MB · 내려받기 2회</span><button type="button" class="btn tool">내려받기</button></div>
+        </article>
+        <article class="item">
+          <div class="head"><span class="date">2026/12/10 08:15</span><span class="subject">여행 체크리스트</span><span class="acts"><button type="button" class="btn tool">복사</button><button type="button" class="btn tool">수정</button><button type="button" class="btn tool" aria-label="삭제">✕</button></span></div>
+          <ul><li>충전기와 보조 배터리</li><li><mark>여권 만료일 확인</mark></li><li>숙소 주소 저장</li></ul>
+        </article>
+      </section>
+    </div>
+    <div class="shade" id="shade" hidden>
+      <div class="dialog" role="dialog" aria-label="경고 예시">
+        <h3>⚠ 확인해 주세요</h3>
+        <p>여행사진.zip (8.4MB): 파일 하나는 5MB까지 첨부할 수 있습니다.</p>
+        <button type="button" class="btn" id="close">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var notes = {
+    a: '노션 같은 문서 도구를 참고. 테두리를 거의 없애고 글에 집중합니다. 조용하고 읽기 편하지만 입력 영역의 경계가 옅습니다.',
+    b: '토스 앱 화면을 참고. 큰 글자, 둥근 카드, 넓은 저장 단추. 휴대폰에서 누르기 좋지만 한 화면에 보이는 메모가 적습니다.',
+    c: '아이폰 메모와 애플 화면 지침을 참고. 회색 바탕에 흰 묶음, 노란 강조색. 익숙하고 담백합니다.',
+    d: '리니어 같은 업무 도구를 참고. 어두운 바탕에 촘촘한 배치. 많은 메모가 한눈에 들어오고 밤에 편합니다.',
+    e: '요즘 유행하는 네오브루탈리즘. 굵은 검은 테두리와 또렷한 그림자. 개성이 강하고 경고가 가장 눈에 띄지만 오래 보면 피로할 수 있습니다.'
+  };
+  var app = document.getElementById('app');
+  var tabs = document.querySelectorAll('.tabs button');
+  function pick(key) {
+    app.className = 'app ' + key;
+    document.getElementById('note').textContent = notes[key];
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.style === key)); });
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { pick(t.dataset.style); }); });
+  var narrow = document.getElementById('narrow');
+  narrow.addEventListener('click', function () {
+    var on = document.getElementById('stage').classList.toggle('narrow');
+    narrow.setAttribute('aria-pressed', String(on));
+  });
+  var alertButton = document.getElementById('alert');
+  var shade = document.getElementById('shade');
+  function showAlert(on) { shade.hidden = !on; alertButton.setAttribute('aria-pressed', String(on)); }
+  alertButton.addEventListener('click', function () { showAlert(shade.hidden); });
+  document.getElementById('close').addEventListener('click', function () { showAlert(false); });
+  var login = document.getElementById('login');
+  login.addEventListener('click', function () {
+    var view = document.getElementById('authView');
+    view.hidden = !view.hidden;
+    document.getElementById('memoView').hidden = !view.hidden;
+    login.setAttribute('aria-pressed', String(!view.hidden));
+  });
+  pick('a');
+})();
+</script>
+</body>
+</html>
