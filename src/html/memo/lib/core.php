@@ -173,7 +173,9 @@ function memo_save($userId, $limits, $input) {
         $isEmpty = trim($body) === '';
     }
 
-    $hasFiles = !empty($input['hasFiles']);
+    // 첨부할 수 없는 계정은 이미 첨부가 있는 메모를 고칠 때만 "파일 있음"으로 본다.
+    $hasFiles = !empty($input['hasFiles']) && ($limits['canAttach']
+        || ($id > 0 && memo_query('SELECT COUNT(*) FROM attachments WHERE memo_id = ? AND user_id = ?', [$id, $userId])->fetchColumn() > 0));
     if ($title === '' && $isEmpty && !$hasFiles) {
         throw new MemoError(400, 'empty_memo', '제목이나 내용을 입력해 주세요.');
     }
@@ -246,7 +248,14 @@ function memo_sweep() {
     }
 }
 
+function memo_require_attach($limits) {
+    if (!$limits['canAttach']) {
+        throw new MemoError(403, 'attach_not_allowed', '일반 회원은 파일을 첨부할 수 없습니다.');
+    }
+}
+
 function memo_upload_init($userId, $limits, $input) {
+    memo_require_attach($limits);
     $memoId = isset($input['memoId']) ? (int) $input['memoId'] : 0;
     $size = isset($input['size']) ? (int) $input['size'] : 0;
     $name = memo_input_string($input, 'name');
@@ -286,12 +295,10 @@ function memo_upload_init($userId, $limits, $input) {
         if ($count >= $limits['filesPerMemo']) {
             throw new MemoError(413, 'too_many_files', '메모 하나에는 첨부파일을 ' . $limits['filesPerMemo'] . '개까지 넣을 수 있습니다: ' . $name);
         }
-        if ($limits['totalMax'] !== null) {
-            $used = (int) memo_query('SELECT COALESCE(SUM(size), 0) FROM attachments WHERE user_id = ?', [$userId])->fetchColumn();
-            if ($used + $size > $limits['totalMax']) {
-                throw new MemoError(413, 'quota_exceeded', '첨부 전체 용량 ' . memo_size_label($limits['totalMax']) . '를 넘어 ' . $name
-                    . ' 파일을 올릴 수 없습니다. 남은 용량: ' . ($limits['totalMax'] > $used ? memo_size_label($limits['totalMax'] - $used) : '없음'));
-            }
+        $used = (int) memo_query('SELECT COALESCE(SUM(size), 0) FROM attachments WHERE user_id = ?', [$userId])->fetchColumn();
+        if ($used + $size > $limits['totalMax']) {
+            throw new MemoError(413, 'quota_exceeded', '첨부 전체 용량 ' . memo_size_label($limits['totalMax']) . '를 넘어 ' . $name
+                . ' 파일을 올릴 수 없습니다. 남은 용량: ' . ($limits['totalMax'] > $used ? memo_size_label($limits['totalMax'] - $used) : '없음'));
         }
         $stored = $userId . '/' . gmdate('Ym') . '/' . bin2hex(random_bytes(16));
         memo_query(
@@ -308,6 +315,7 @@ function memo_upload_init($userId, $limits, $input) {
 }
 
 function memo_upload_chunk($userId, $limits, $uploadId, $offset, $data) {
+    memo_require_attach($limits);
     $row = memo_attachment($userId, $uploadId);
     if ((int) $row['complete'] === 1) {
         throw new MemoError(409, 'upload_done', '이미 업로드가 끝난 파일입니다.');

@@ -148,68 +148,68 @@ test('에디터 HTML은 위험한 것을 지우고 서식은 남긴다', async (
 });
 
 test('다른 회원은 보거나 고치거나 지우거나 첨부할 수 없다', async () => {
-  const file = await uploadAll(alice, aliceMemo.id, Buffer.from('secret'), 'secret.txt');
+  const adminMemo = (await save(admin, { title: '관리자 메모' })).data.memo;
+  const file = await uploadAll(admin, adminMemo.id, Buffer.from('secret'), 'secret.txt');
   assert.equal((await bob.get('action=list')).data.memos.length, 0);
   assert.equal((await save(bob, { id: aliceMemo.id, title: 'x' })).status, 404);
   assert.equal((await bob.post('delete', { id: aliceMemo.id })).status, 404);
-  assert.equal((await init(bob, aliceMemo.id, 10)).status, 404);
   assert.equal((await bob.get(`action=download&id=${file.id}`)).status, 404);
   assert.equal((await bob.post('delete_attachment', { id: file.id })).status, 404);
-  await alice.post('delete_attachment', { id: file.id });
+  await admin.post('delete', { id: adminMemo.id });
 });
 
 test('조각 업로드, 내려받기 내용·이름·횟수, 메모 삭제 시 파일 삭제', async () => {
   const before = storedFiles();
-  const memo = (await save(alice, { title: '첨부' })).data.memo;
+  const memo = (await save(admin, { title: '첨부' })).data.memo;
   const data = randomBytes(2 * MB + 12345);
-  const file = await uploadAll(alice, memo.id, data, '한글 "이름".bin');
-  const response = await alice.request(`/memo/api.php?action=download&id=${file.id}`);
+  const file = await uploadAll(admin, memo.id, data, '한글 "이름".bin');
+  const response = await admin.request(`/memo/api.php?action=download&id=${file.id}`);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-disposition'), /^attachment;.*%ED%95%9C/);
   assert.equal(response.headers.get('content-type'), 'application/octet-stream');
   const downloaded = Buffer.from(await response.arrayBuffer());
   const hash = (b) => createHash('sha256').update(b).digest('hex');
   assert.equal(hash(downloaded), hash(data));
-  await alice.request(`/memo/api.php?action=download&id=${file.id}`, { method: 'HEAD' });
-  const listed = (await alice.get('action=list')).data.memos.find((m) => m.id === memo.id);
+  await admin.request(`/memo/api.php?action=download&id=${file.id}`, { method: 'HEAD' });
+  const listed = (await admin.get('action=list')).data.memos.find((m) => m.id === memo.id);
   assert.equal(listed.files[0].downloads, 1, 'HEAD는 세지 않는다');
-  const cross = await alice.request(`/memo/api.php?action=download&id=${file.id}`, { headers: { 'Sec-Fetch-Site': 'cross-site' } });
+  const cross = await admin.request(`/memo/api.php?action=download&id=${file.id}`, { headers: { 'Sec-Fetch-Site': 'cross-site' } });
   assert.equal(cross.status, 403);
-  await alice.post('delete', { id: memo.id });
+  await admin.post('delete', { id: memo.id });
   assert.equal(storedFiles(), before);
 });
 
 test('업로드 순서가 틀리거나 선언한 크기를 넘으면 거절', async () => {
-  const memo = (await save(alice, { title: 'offset' })).data.memo;
-  const { uploadId } = (await init(alice, memo.id, 10)).data;
-  assert.equal((await alice.post('upload_chunk', Buffer.alloc(4), `&uploadId=${uploadId}&offset=5`)).status, 409);
-  assert.equal((await alice.post('upload_chunk', Buffer.alloc(11), `&uploadId=${uploadId}&offset=0`)).status, 409);
-  assert.equal((await alice.post('upload_chunk', Buffer.alloc(0), `&uploadId=${uploadId}&offset=0`)).status, 413);
-  await alice.post('delete', { id: memo.id });
+  const memo = (await save(admin, { title: 'offset' })).data.memo;
+  const { uploadId } = (await init(admin, memo.id, 10)).data;
+  assert.equal((await admin.post('upload_chunk', Buffer.alloc(4), `&uploadId=${uploadId}&offset=5`)).status, 409);
+  assert.equal((await admin.post('upload_chunk', Buffer.alloc(11), `&uploadId=${uploadId}&offset=0`)).status, 409);
+  assert.equal((await admin.post('upload_chunk', Buffer.alloc(0), `&uploadId=${uploadId}&offset=0`)).status, 413);
+  await admin.post('delete', { id: memo.id });
 });
 
-test('일반 회원: 파일 5MB, 메모당 5개, 전체 100MB', async () => {
+test('일반 회원은 첨부할 수 없다', async () => {
+  const memo = (await save(bob, { title: 'm' })).data.memo;
+  const started = await init(bob, memo.id, 10);
+  assert.equal(started.status, 403);
+  assert.equal(started.data.code, 'attach_not_allowed');
+  assert.equal((await bob.post('upload_chunk', Buffer.alloc(4), '&uploadId=1&offset=0')).data.code, 'attach_not_allowed');
+  assert.equal((await save(bob, { hasFiles: true })).data.code, 'empty_memo');
+});
+
+test('관리자: 파일 20MB, 메모당 5개, 전체 200MB', async () => {
   const memos = [];
-  for (let i = 0; i < 5; i += 1) memos.push((await save(bob, { title: `m${i}` })).data.memo.id);
-  assert.equal((await init(bob, memos[0], 5 * MB + 1)).data.code, 'file_too_large');
-  assert.equal((await init(bob, memos[0], 0)).data.code, 'empty_file');
-  for (let i = 0; i < 20; i += 1) {
-    const result = await init(bob, memos[Math.floor(i / 5)], 5 * MB);
+  for (let i = 0; i < 3; i += 1) memos.push((await save(admin, { title: `a${i}` })).data.memo.id);
+  assert.equal((await init(admin, memos[0], 20 * MB + 1)).data.code, 'file_too_large');
+  assert.equal((await init(admin, memos[0], 0)).data.code, 'empty_file');
+  for (let i = 0; i < 10; i += 1) {
+    const result = await init(admin, memos[Math.floor(i / 5)], 20 * MB);
     assert.equal(result.status, 200, `${i + 1}번째: ${JSON.stringify(result.data)}`);
   }
-  assert.equal((await init(bob, memos[0], 1)).data.code, 'too_many_files');
-  const over = await init(bob, memos[4], 1);
+  assert.equal((await init(admin, memos[0], 1)).data.code, 'too_many_files');
+  const over = await init(admin, memos[2], 1);
   assert.equal(over.data.code, 'quota_exceeded');
-  assert.match(over.data.error, /100MB/);
-});
-
-test('관리자: 파일 20MB, 전체 제한 없음', async () => {
-  const memos = [];
-  for (let i = 0; i < 2; i += 1) memos.push((await save(admin, { title: `a${i}` })).data.memo.id);
-  assert.equal((await init(admin, memos[0], 20 * MB + 1)).data.code, 'file_too_large');
-  for (let i = 0; i < 6; i += 1) {
-    assert.equal((await init(admin, memos[i % 2], 20 * MB)).status, 200, '120MB까지 예약');
-  }
+  assert.match(over.data.error, /200MB/);
 });
 
 test('길이 제한과 빈 메모', async () => {

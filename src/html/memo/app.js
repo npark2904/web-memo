@@ -159,7 +159,7 @@
   function renderUsage(next) {
     if (next) usage = next;
     const total = limits.totalMax;
-    let text = '첨부 ' + sizeLabel(usage.used) + (total ? ' / ' + sizeLabel(total) : ' (제한 없음)');
+    let text = limits.canAttach ? '첨부 ' + sizeLabel(usage.used) + ' / ' + sizeLabel(total) : '';
     const warnings = [];
     if (boot.isAdmin) {
       text += ' · 이번 달 내려받기 ' + sizeLabel(usage.monthDownload || 0) + ' / ' + sizeLabel(limits.monthlyTraffic);
@@ -167,8 +167,8 @@
         warnings.push('⚠ 이번 달 첨부 내려받기가 월 트래픽의 80%를 넘었습니다.');
       }
     }
-    if (total && usage.used >= total) warnings.push('⚠ 첨부 용량을 모두 사용했습니다. 메모의 첨부파일을 지워야 새로 올릴 수 있습니다.');
-    else if (total && usage.used >= total * 0.9) warnings.push('⚠ 첨부 용량이 ' + sizeLabel(total - usage.used) + ' 남았습니다.');
+    if (limits.canAttach && usage.used >= total) warnings.push('⚠ 첨부 용량을 모두 사용했습니다. 메모의 첨부파일을 지워야 새로 올릴 수 있습니다.');
+    else if (limits.canAttach && usage.used >= total * 0.9) warnings.push('⚠ 첨부 용량이 ' + sizeLabel(total - usage.used) + ' 남았습니다.');
     $('#usage').textContent = text;
     $('#banner').textContent = warnings.join(' ');
     $('#banner').hidden = !warnings.length;
@@ -197,8 +197,10 @@
     let pending = [];
     const removed = new Set();
 
-    $('.fileRule', form).textContent = '파일당 ' + sizeLabel(limits.fileMax) + ' · 메모당 ' + limits.filesPerMemo + '개'
-      + (limits.totalMax ? ' · 전체 ' + sizeLabel(limits.totalMax) : '');
+    // 첨부할 수 없는 계정에는 첨부 단추와 트래픽 안내를 보이지 않는다.
+    $('.attach', form).hidden = !limits.canAttach;
+    $('.traffic', form).hidden = !limits.canAttach;
+    $('.fileRule', form).textContent = '파일당 ' + sizeLabel(limits.fileMax) + ' · 메모당 ' + limits.filesPerMemo + '개 · 전체 ' + sizeLabel(limits.totalMax);
     Rich.createToolbar(toolbar, editor, warn);
 
     const isHtml = () => toggle.checked;
@@ -275,6 +277,10 @@
     const removedBytes = () => (memo ? memo.files.filter((f) => removed.has(f.id)).reduce((sum, f) => sum + f.size, 0) : 0);
 
     function addFiles(files) {
+      if (!limits.canAttach) {
+        warn(['일반 회원은 파일을 첨부할 수 없습니다.']);
+        return;
+      }
       const problems = [];
       for (const file of files) {
         const name = file.name || 'file';
@@ -285,7 +291,7 @@
           problems.push(name + ' (' + sizeLabel(file.size) + '): 파일 하나는 ' + sizeLabel(limits.fileMax) + '까지 첨부할 수 있습니다.');
         } else if (keptCount() + pending.length >= limits.filesPerMemo) {
           problems.push(name + ': 메모 하나에는 첨부파일을 ' + limits.filesPerMemo + '개까지 넣을 수 있습니다.');
-        } else if (limits.totalMax && usage.used - removedBytes() + queued + file.size > limits.totalMax) {
+        } else if (usage.used - removedBytes() + queued + file.size > limits.totalMax) {
           const left = Math.max(0, limits.totalMax - usage.used + removedBytes() - queued);
           problems.push(name + ' (' + sizeLabel(file.size) + '): 첨부 전체 용량 ' + sizeLabel(limits.totalMax) + '를 넘습니다. 남은 용량 ' + sizeLabel(left));
         } else {
@@ -362,7 +368,8 @@
       const clean = Rich.sanitize(html);
       document.execCommand('insertHTML', false, Rich.toHtml(clean.fragment));
       if (clean.droppedImages) {
-        warn(['본문에 직접 담긴 그림 ' + clean.droppedImages + '개는 넣지 않았습니다. 그림 파일은 첨부파일로 올려 주세요.']);
+        warn(['본문에 직접 담긴 그림 ' + clean.droppedImages + '개는 넣지 않았습니다. '
+          + (limits.canAttach ? '그림 파일은 첨부파일로 올려 주세요.' : '웹 주소로 된 그림만 넣을 수 있습니다.')]);
       }
       changed();
     }

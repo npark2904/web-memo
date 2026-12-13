@@ -8,8 +8,9 @@ if (!defined('MEMO_APP')) {
 function memo_limits($isAdmin) {
     $mb = 1024 * 1024;
     return [
-        'fileMax' => ($isAdmin ? 20 : 5) * $mb,
-        'totalMax' => $isAdmin ? null : 100 * $mb, // 회원 한 명의 첨부 합계, null = 제한 없음
+        'canAttach' => (bool) $isAdmin,             // 첨부는 관리자만
+        'fileMax' => $isAdmin ? 20 * $mb : 0,
+        'totalMax' => $isAdmin ? 200 * $mb : 0,     // 계정 하나의 첨부 합계
         'filesPerMemo' => 5,
         'titleMax' => 100,
         'textMax' => 100000,          // 일반 텍스트 글자 수
