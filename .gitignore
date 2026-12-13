@@ -3,8 +3,13 @@
 .env.*
 !.env.example
 
-# 임시 작업 폴더
+# 임시 작업 폴더와 빌드 결과
 .tmp/
+release/
+
+# 운영·개발 데이터
+*.sqlite*
+data.txt
 
 # 로그·OS 파일
 *.log

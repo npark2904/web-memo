@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Verdana, "Malgun Gothic", sans-serif; font-size: 14px; color: #222; background: #fff; }
+[hidden] { display: none !important; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 10px; }
+.top { display: flex; align-items: center; gap: 10px; }
+.top h1 { font-size: 18px; margin: 4px 0; }
+.usage { margin-left: auto; font-size: 12px; color: #666; text-align: right; }
+
+button, .fileButton { font: inherit; padding: 6px 12px; border: 1px solid #aaa; border-radius: 3px; background: #f4f4f4; color: #222; cursor: pointer; }
+button:hover, .fileButton:hover { background: #e8e8e8; }
+button:disabled { opacity: .5; cursor: wait; }
+button.primary { background: #333; border-color: #333; color: #fff; }
+button.small { padding: 2px 8px; font-size: 12px; }
+
+.box { border: 1px solid #a1a1a1; padding: 10px; margin: 10px 0; }
+.banner { background: #fff3cd; border: 2px solid #e0a800; padding: 8px 10px; margin: 10px 0; font-weight: bold; }
+
+.composer { display: flex; flex-direction: column; gap: 8px; }
+.composer input.title, .composer textarea, .search { width: 100%; font: inherit; padding: 6px; border: 1px solid #a1a1a1; }
+.composer textarea { resize: vertical; min-height: 120px; }
+.editor { min-height: 160px; max-height: 60vh; overflow: auto; padding: 8px; border: 1px solid #a1a1a1; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row.between { justify-content: space-between; flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+.row .save { flex: 1; padding: 10px; }
+.switch { cursor: pointer; }
+.counter { font-size: 12px; color: #888; }
+.counter.over { color: #c00; font-weight: bold; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 3px; }
+.toolbar button, .toolbar select, .toolbar .color { font-size: 12px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 3px; background: #f8f8f8; }
+.toolbar .color { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.toolbar .color input { width: 22px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
+.attach { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fileButton input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fileButton:focus-within { outline: 2px solid #06c; }
+.fileRule { font-size: 12px; color: #666; }
+.traffic { margin: 0; padding: 8px 10px; background: #fff0f0; border: 2px solid #d00; color: #b00000; font-weight: bold; }
+.pending, .files { list-style: none; margin: 0; padding: 0; }
+.pending li, .files li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.name { overflow-wrap: anywhere; }
+.meta { font-size: 12px; color: #888; white-space: nowrap; }
+.pending li.gone .name { text-decoration: line-through; color: #999; }
+.progress { width: 100%; }
+
+.item { padding: 10px 2px; border-bottom: 1px dashed #a1a1a1; }
+.item:last-child { border-bottom: 0; }
+.head { display: flex; gap: 10px; align-items: baseline; }
+.date { font-size: 12px; color: #999; white-space: nowrap; }
+.subject { font-weight: bold; overflow-wrap: anywhere; min-width: 0; }
+.actions { margin-left: auto; display: flex; gap: 3px; }
+.body { margin: 8px 0; overflow-wrap: anywhere; }
+.body.text { white-space: pre-wrap; tab-size: 4; }
+/* 붙여넣은 서식이 메모 밖 화면에 영향을 주지 않게 가둔다 */
+.rich { isolation: isolate; contain: paint; }
+.body.rich { overflow: auto; }
+.rich img { max-width: 100%; height: auto; }
+.rich table { border-collapse: collapse; }
+.rich td, .rich th { border: 1px solid #ccc; padding: 3px 6px; }
+.rich pre { background: #f5f5f5; padding: 8px; overflow: auto; }
+.rich blockquote { margin: 6px 0; padding-left: 10px; border-left: 3px solid #ccc; }
+.empty { color: #999; text-align: center; }
+#more { width: 100%; margin-bottom: 30px; }
+
+.warning { max-width: min(480px, 92vw); border: 3px solid #d00; border-radius: 6px; padding: 16px; }
+.warning::backdrop { background: rgba(0, 0, 0, .45); }
+.warning h2 { margin: 0 0 8px; font-size: 16px; color: #b00000; }
+.warning ul { margin: 0 0 14px; padding-left: 18px; }
+.warning li { margin: 4px 0; overflow-wrap: anywhere; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222; color: #fff; padding: 8px 16px; border-radius: 4px; z-index: 10; }
+
+@media (max-width: 560px) {
+  .head { flex-wrap: wrap; }
+  .subject { order: 3; width: 100%; }
+}

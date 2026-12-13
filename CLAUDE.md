@@ -1,7 +1,12 @@
 # memo 작업 규칙
 
 ## 개요
-웹에서 쓰는 간단한 메모장. `toy`의 공용 로그인(`dothome-auth`)을 쓰고, 파일 첨부를 지원한다. 계획과 기술 선택은 `doc/PLAN.md`를 따른다. 실행과 검증 명령은 정해지면 이 문서에 적는다.
+웹에서 쓰는 간단한 메모장. `toy`의 공용 로그인(`dothome-auth`)을 쓰고, 파일 첨부를 지원한다. 구조와 기술 선택은 `doc/PLAN.md`, 배포는 `doc/deployment.md`를 따른다.
+
+- 로컬 실행: `npm.cmd run dev` (PHP는 `toy/_tools/php`를 함께 쓴다)
+- 검증(코드를 고치면 반드시): `npm.cmd run verify`
+- 배포(사용자 확인 후): `npm.cmd run deploy:ftp`
+- PHP는 7.0 문법만 쓴다. HTML 정화 규칙(`lib/sanitize.php`, `rich.js`)은 함께 고친다.
 
 ## 1. 작업 방식
 - 사용자에게 하는 답변과 문서는 한국어로, 비전문가도 읽을 수 있게 쓴다.

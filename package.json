@@ -1,0 +1,14 @@
+{
+  "name": "memo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "공용 로그인을 쓰는 간단한 웹 메모장 (PHP + SQLite)",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node scripts/test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "build": "node scripts/build-release.mjs",
+    "deploy:ftp": "node scripts/deploy-ftp.mjs"
+  }
+}
