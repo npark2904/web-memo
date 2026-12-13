@@ -64,7 +64,7 @@ _app_private/data/            (웹 주소로 접근 불가)
 - [x] 3. 배포, 로그인 화면과 접근 차단 확인
 - [ ] 로그인 후 확인: 첨부 올리기·내려받기, 에디터 모드 저장 (`doc/deployment.md`)
 - [x] 4. 옛 메모 34개 이전, 사용자 확인
-- [ ] 서버 `_app_private/config.php`의 `registered_apps`에 memo 추가 (직접 편집)
+- [x] 서버 `_app_private/config.php`의 `registered_apps`에 memo 추가
 
 ## 7. 확인된 환경 제약
 - 닷홈 무료 안내 페이지 기준(2026-12-14): 디스크 500MB, 월 트래픽 15GB. `auth`, `lotto`와 함께 쓴다.
