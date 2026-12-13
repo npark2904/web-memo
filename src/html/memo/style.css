@@ -68,6 +68,18 @@ button.small { padding: 2px 8px; font-size: 12px; }
 .warning li { margin: 4px 0; overflow-wrap: anywhere; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222; color: #fff; padding: 8px 16px; border-radius: 4px; z-index: 10; }
 
+/* 공용 로그인 화면(/auth/auth-ui.css)의 색을 메모 화면에 맞춘다 */
+.auth { max-width: 480px; margin: 16px auto; }
+.auth .da-root {
+  --da-bg-card: #fff; --da-bg-input: #fff; --da-border: #ddd; --da-border-strong: #a1a1a1; --da-border-focus: #06c;
+  --da-text: #222; --da-text-muted: #666; --da-blue: #333; --da-blue-hover: #000;
+  --da-warn-bg: #fff3cd; --da-warn-border: #e0a800; --da-warn-text: #6b4e00;
+  --da-ok-bg: #e8f6ee; --da-ok-border: #2e8b57; --da-ok-text: #1d6b40;
+  --da-err-bg: #fff0f0; --da-err-border: #d00; --da-err-text: #b00000;
+}
+
+.auth .da-root label { color: #333; }
+
 @media (max-width: 560px) {
   .head { flex-wrap: wrap; }
   .subject { order: 3; width: 100%; }

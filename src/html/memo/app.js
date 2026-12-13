@@ -63,22 +63,30 @@
     }
     return authLoading;
   }
-  function openAuth(mode, onChange) {
+  /** 로그인·계정 화면을 팝업이 아니라 본문 자리에 그린다. 메모 화면은 숨길 뿐이라 작성 중인 내용이 남는다. */
+  function showAuth(message, onChange, canGoBack) {
+    $('#app').hidden = true;
+    $('#auth').hidden = false;
+    $('#authMessage').textContent = message;
+    $('#authBack').hidden = !canGoBack;
     loadAuthUI()
-      .then((ui) => ui.openModal({ mode, onAuthChange: onChange }))
-      .catch(() => warn(['로그인 화면을 불러오지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.']));
+      .then((ui) => ui.mountInline($('#authMount'), { onAuthChange: onChange }))
+      .catch(() => warn(['로그인 화면을 불러오지 못했습니다. 네트워크를 확인하고 새로고침해 주세요.']));
   }
+  function hideAuth() {
+    $('#auth').hidden = true;
+    $('#authMount').textContent = '';
+    $('#app').hidden = false;
+  }
+  $('#authBack').addEventListener('click', hideAuth);
 
   if (!boot.user) {
-    $('#guest').hidden = false;
     if (boot.error) {
-      $('#guestMessage').textContent = boot.error;
-      $('#login').hidden = true;
+      $('#auth').hidden = false;
+      $('#authMessage').textContent = boot.error;
       return;
     }
-    const login = () => openAuth('auth', (data) => { if (data && data.authenticated) location.reload(); });
-    $('#login').addEventListener('click', login);
-    login();
+    showAuth('로그인하면 메모를 쓸 수 있습니다.', (data) => { if (data && data.authenticated) location.reload(); }, false);
     return;
   }
 
@@ -88,9 +96,9 @@
 
   $('#app').hidden = false;
   $('#account').hidden = false;
-  $('#account').addEventListener('click', () => openAuth('account', (data) => {
+  $('#account').addEventListener('click', () => showAuth('계정 관리', (data) => {
     if (data && data.authenticated === false) location.reload();
-  }));
+  }, true));
 
   /* ---------- 서버 요청 ---------- */
   class ApiError extends Error {
@@ -135,12 +143,13 @@
     if (error.code === 'login_required' || error.code === 'csrf') {
       action = {
         label: '다시 로그인',
-        run: () => openAuth('auth', (data) => {
+        run: () => showAuth('다시 로그인하면 작성하던 내용을 이어서 저장할 수 있습니다.', (data) => {
           if (!data || !data.authenticated) return;
           if (data.user && data.user.id !== boot.user.id) { location.reload(); return; }
           csrf = data.csrfToken;
+          hideAuth();
           toast('다시 로그인했습니다. 저장을 한 번 더 눌러 주세요.');
-        }),
+        }, true),
       };
     }
     warn(lines, action);

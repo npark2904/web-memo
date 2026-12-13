@@ -49,9 +49,12 @@ function memo_asset($name) {
 
     <div id="banner" class="banner" role="alert" hidden></div>
 
-    <section id="guest" class="box" hidden>
-        <p id="guestMessage">로그인하면 메모를 쓸 수 있습니다.</p>
-        <button type="button" id="login" class="primary">로그인 / 회원가입</button>
+    <section id="auth" class="auth" hidden>
+        <div class="row between">
+            <p id="authMessage"></p>
+            <button type="button" id="authBack" hidden>← 메모로 돌아가기</button>
+        </div>
+        <div id="authMount"></div>
     </section>
 
     <div id="app" hidden>
