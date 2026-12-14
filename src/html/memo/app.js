@@ -663,34 +663,71 @@
   }
 
   let requestNumber = 0;
+  let shownQuery = ''; // 지금 보이는 목록의 검색어. 이어 불러오기는 이 검색어를 쓴다.
+  let reloading = false; // 검색 중에는 이어 불러오지 않는다
   async function load(append) {
     const number = ++requestNumber;
+    const query = append ? shownQuery : search.value.trim();
     const last = append && memos.length ? memos[memos.length - 1] : null;
     try {
       const result = await api('list', {
-        query: { q: search.value.trim(), beforeTime: last ? last.createdAt : '', beforeId: last ? last.id : 0 },
+        query: { q: query, beforeTime: last ? last.createdAt : '', beforeId: last ? last.id : 0 },
       });
-      if (number !== requestNumber) return; // 늦게 도착한 이전 검색 결과는 버린다
+      if (number !== requestNumber) return true; // 늦게 도착한 이전 검색 결과는 버린다
       renderUsage(result.usage);
       more.hidden = !result.hasMore;
       if (append) {
         memos = memos.concat(result.memos);
         for (const memo of result.memos) list.appendChild(renderMemo(memo));
       } else {
+        shownQuery = query;
         memos = result.memos;
         renderList();
+        reloading = false;
+        watchMore();
       }
+      return true;
     } catch (error) {
+      if (!append && number === requestNumber) reloading = false;
       showError(error, '목록을 불러오지 못했습니다.');
+      return false;
     }
+  }
+
+  /* 목록 끝이 가까워지면 자동으로 이어 불러온다. 실패하면 멈추고 "더 보기"를 눌러 다시 시도한다. */
+  let loadingMore = false;
+  let autoPaused = false;
+  async function loadMore() {
+    if (loadingMore || reloading || more.hidden) return;
+    loadingMore = true;
+    more.disabled = true;
+    more.textContent = '불러오는 중…';
+    const ok = await load(true);
+    loadingMore = false;
+    more.disabled = false;
+    more.textContent = '더 보기';
+    autoPaused = !ok;
+    if (ok) watchMore();
+  }
+  const moreObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+      if (!autoPaused && entries.some((entry) => entry.isIntersecting)) loadMore();
+    }, { rootMargin: '300px 0px' })
+    : null;
+  // 다시 관찰하면 버튼이 계속 화면 안에 있어도 한 번 더 알려 준다.
+  function watchMore() {
+    if (!moreObserver) return;
+    moreObserver.unobserve(more);
+    moreObserver.observe(more);
   }
 
   let searchTimer = 0;
   search.addEventListener('input', () => {
     clearTimeout(searchTimer);
+    reloading = true;
     searchTimer = setTimeout(() => load(false), 300);
   });
-  more.addEventListener('click', () => load(true));
+  more.addEventListener('click', loadMore);
 
   createComposer($('#composer'), {
     draft: true,
@@ -704,4 +741,5 @@
   more.hidden = !boot.hasMore;
   renderList();
   renderUsage();
+  watchMore();
 })();
