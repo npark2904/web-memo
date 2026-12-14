@@ -571,6 +571,10 @@
     if (boot.isAdmin) renderUsage({ ...usage, monthDownload: (usage.monthDownload || 0) + file.size });
   }
 
+  // 메모별 확대 비율. 화면을 새로 열면 100%로 돌아간다.
+  const ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+  const zooms = new Map();
+
   function renderMemo(memo) {
     const item = el('article', 'item');
     const head = el('div', 'head');
@@ -608,6 +612,19 @@
       button.addEventListener('click', run);
       actions.appendChild(button);
     };
+    if (memo.body) {
+      // 글자 크기 대신 zoom 을 써서 붙여넣은 서식의 고정 크기 글자, 표, 이미지까지 함께 커진다.
+      body.style.zoom = zooms.get(memo.id) || 1;
+      const zoom = (step) => {
+        const index = ZOOMS.indexOf(zooms.get(memo.id) || 1) + step;
+        const next = ZOOMS[Math.min(Math.max(index, 0), ZOOMS.length - 1)];
+        zooms.set(memo.id, next);
+        body.style.zoom = next;
+        toast('내용 크기 ' + Math.round(next * 100) + '%');
+      };
+      action('A−', '내용 축소', () => zoom(-1));
+      action('A+', '내용 확대', () => zoom(1));
+    }
     action('복사', '내용 복사', () => copyMemo(body, memo));
     action('수정', '메모 수정', () => {
       const holder = el('div', 'item editing');
