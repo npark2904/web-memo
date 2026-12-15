@@ -390,6 +390,29 @@
     }
     plain.addEventListener('paste', paste);
     editor.addEventListener('paste', paste);
+    // 일반 입력창에서 Ctrl+←는 줄 맨 앞에서 멈추는 브라우저가 있다. 줄 경계에서만 직접 이전·다음 줄로 넘겨 준다.
+    // (에디터 모드와 같은 위치: 이전 줄 끝 / 다음 줄 앞. 줄 안에서의 단어 이동은 브라우저에 맡긴다.)
+    plain.addEventListener('keydown', (event) => {
+      const left = event.key === 'ArrowLeft';
+      if ((!left && event.key !== 'ArrowRight') || !event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+      const collapsed = plain.selectionStart === plain.selectionEnd;
+      const backward = !collapsed && plain.selectionDirection === 'backward';
+      const focus = backward ? plain.selectionStart : plain.selectionEnd;
+      const anchor = backward ? plain.selectionEnd : plain.selectionStart;
+      const value = plain.value;
+      let next = -1;
+      if (left && focus > 0 && value[focus - 1] === '\n') next = focus - 1;
+      else if (!left && focus < value.length && value[focus] === '\n') next = focus + 1;
+      if (next < 0 || (!collapsed && !event.shiftKey)) return;
+      event.preventDefault();
+      if (event.shiftKey) plain.setSelectionRange(Math.min(anchor, next), Math.max(anchor, next), next < anchor ? 'backward' : 'forward');
+      else plain.setSelectionRange(next, next);
+      // 캐럿이 보이는 영역 밖으로 나가면 따라가 준다
+      const lineHeight = parseFloat(getComputedStyle(plain).lineHeight) || 20;
+      const line = value.slice(0, next).split('\n').length - 1;
+      if (line * lineHeight < plain.scrollTop) plain.scrollTop = line * lineHeight;
+      else if ((line + 1) * lineHeight > plain.scrollTop + plain.clientHeight) plain.scrollTop = (line + 1) * lineHeight - plain.clientHeight;
+    });
     title.addEventListener('input', changed);
     plain.addEventListener('input', changed);
     editor.addEventListener('input', changed);
